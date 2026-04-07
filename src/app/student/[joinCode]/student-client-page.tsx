@@ -8,7 +8,6 @@ export default function StudentClientPage({
 }: {
   joinCode: string;
 }) {
-  const [studentName, setStudentName] = useState("");
   const [submitMessage, setSubmitMessage] = useState("");
 
   async function submitResult(payload: {
@@ -23,6 +22,11 @@ export default function StudentClientPage({
     notesJson: Array<{ text: string; time?: string }>;
     taskOverviewJson: Array<Record<string, unknown>>;
   }) {
+    const studentName =
+      typeof payload.answersJson.studentName === "string"
+        ? payload.answersJson.studentName
+        : "";
+
     if (!studentName.trim()) {
       setSubmitMessage("Palun sisesta enne nimi.");
       return;
@@ -35,7 +39,7 @@ export default function StudentClientPage({
       },
       body: JSON.stringify({
         joinCode,
-        studentName: studentName.trim(),
+        studentName,
         ...payload,
       }),
     });
@@ -52,31 +56,11 @@ export default function StudentClientPage({
 
   return (
     <main className="grid">
-      <section className="card">
-        <h1>Õpilase vaade</h1>
-        <p className="small">
-          Liitumiskood: <span className="code">{joinCode}</span>
-        </p>
-
-        <div>
-          <label className="label" htmlFor="studentName">
-            Sinu nimi
-          </label>
-          <input
-            id="studentName"
-            className="input"
-            value={studentName}
-            onChange={(e) => setStudentName(e.target.value)}
-            placeholder="Sisesta oma nimi"
-          />
-        </div>
-
-        {submitMessage ? (
-          <p className="small" style={{ marginTop: 12 }}>
-            {submitMessage}
-          </p>
-        ) : null}
-      </section>
+      {submitMessage ? (
+        <section className="card">
+          <p className="small">{submitMessage}</p>
+        </section>
+      ) : null}
 
       <PressureSimulation joinCode={joinCode} onSubmitResult={submitResult} />
     </main>
